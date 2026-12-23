@@ -38,7 +38,10 @@
             const src = attrOf(imgs[0], 'src');
             if (!src) return all;
             const alt = attrOf(imgs[0], 'alt') || '';
-            return `<img src="${src}" alt="${alt}">`;
+            const a = inner.match(/<a\b[^>]*>/i);
+            const href = a && attrOf(a[0], 'href');
+            const full = href && /^https:\/\/blogger\.googleusercontent\.com\//.test(href) ? href : src;
+            return `<img src="${full}" alt="${alt}">`;
         });
     }
 
@@ -58,8 +61,10 @@
             if (!md() || !ch.update || ch.origin === 'setValue') return;
             const joined = ch.text.join('\n');
             if (!/separator/i.test(joined)) return;
-            const out = unwrapImages(joined);
-            if (out !== joined) ch.update(ch.from, ch.to, out.split('\n'));
+            let out = unwrapImages(joined);
+            if (out === joined) return;
+            if (!out.endsWith('\n')) out += '\n';
+            ch.update(ch.from, ch.to, out.split('\n'));
         });
     }
 
