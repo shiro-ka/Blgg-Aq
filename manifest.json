@@ -1,0 +1,45 @@
+{
+  "manifest_version": 3,
+  "name": "Blgg Aq",
+  "version": "0.0.1",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "blggaq@lab49",
+      "strict_min_version": "128.0"
+    }
+  },
+  "permissions": [
+    "storage"
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Blgg Aq"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://www.blogger.com/*"
+      ],
+      "js": [
+        "iso.js"
+      ],
+      "css": [
+        "dark.css"
+      ],
+      "run_at": "document_start"
+    },
+    {
+      "matches": [
+        "https://www.blogger.com/*"
+      ],
+      "js": [
+        "main.js"
+      ],
+      "run_at": "document_idle",
+      "world": "MAIN"
+    }
+  ],
+  "host_permissions": [
+    "https://www.blogger.com/*"
+  ]
+}

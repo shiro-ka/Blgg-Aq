@@ -1,0 +1,5 @@
+:root { color-scheme: light dark; }
+body { margin: 0; padding: 12px; width: 240px; font: 13px/1.6 system-ui, sans-serif; display: flex; flex-direction: column; gap: 8px; }
+.row { display: flex; gap: 8px; align-items: center; cursor: pointer; }
+.note { margin: 0; font-size: 12px; opacity: .7; }
+[hidden] { display: none; }
