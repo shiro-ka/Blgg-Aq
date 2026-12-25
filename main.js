@@ -1,25 +1,32 @@
 (() => {
     const HEAD = /^(#{1,6})\s/;
     const done = new WeakSet();
+    const marked = new WeakMap();
     const md = () => document.documentElement.dataset.blggaqMd === '1';
 
-    const overlay = {
-        token(stream) {
-            if (stream.sol()) {
-                const m = stream.match(HEAD, false);
-                if (m) { stream.skipToEnd(); return `blggaq-h blggaq-h${m[1].length}`; }
-            }
-            stream.skipToEnd();
-            return null;
-        }
-    };
+    const FENCE = /^ {0,3}(`{3,}|~{3,})(.*)$/;
+
+    function fenceAfter(text, open) {
+        const m = FENCE.exec(text);
+        if (!m) return open;
+        if (!open) return m[1][0] === '`' && m[2].includes('`') ? '' : m[1];
+        return m[1][0] === open[0] && m[1].length >= open.length && !m[2].trim() ? '' : open;
+    }
+
+    const LEVELS = [1, 2, 3, 4, 5, 6].map(n => 'blggaq-h' + n);
 
     function markLines(cm) {
         cm.operation(() => {
+            let fence = '';
             cm.eachLine(line => {
-                const on = md() && HEAD.test(line.text);
-                if (on) cm.addLineClass(line, 'text', 'blggaq-hline');
-                else cm.removeLineClass(line, 'text', 'blggaq-hline');
+                const m = md() && !fence && HEAD.exec(line.text);
+                fence = fenceAfter(line.text, fence);
+                const now = m ? LEVELS[m[1].length - 1] : '';
+                const was = marked.get(line) || '';
+                if (now === was) return;
+                if (was) cm.removeLineClass(line, 'text', `blggaq-hline ${was}`);
+                if (now) cm.addLineClass(line, 'text', `blggaq-hline ${now}`);
+                marked.set(line, now);
             });
         });
     }
@@ -50,12 +57,7 @@
     function hook(cm) {
         if (done.has(cm)) return;
         done.add(cm);
-        let on = false;
-        const sync = () => {
-            if (md() && !on) { cm.addOverlay(overlay); on = true; }
-            if (!md() && on) { cm.removeOverlay(overlay); on = false; }
-            markLines(cm);
-        };
+        const sync = () => markLines(cm);
         sync();
         new MutationObserver(sync).observe(document.documentElement, { attributes: true, attributeFilter: ['data-blggaq-md'] });
         cm.on('changes', () => markLines(cm));

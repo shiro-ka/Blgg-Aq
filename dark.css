@@ -10,9 +10,9 @@ html.blggaq-dark .CodeMirror .cm-attribute { color: #e0b56a; }
 html.blggaq-dark .CodeMirror .cm-string { color: #9bd28b; }
 html.blggaq-dark .CodeMirror .cm-comment { color: #7d8394; }
 html.blggaq-dark .CodeMirror .cm-bracket { color: #9aa0ad; }
-.CodeMirror .cm-blggaq-h { font-weight: 700; color: #d2367a; }
-html.blggaq-dark .CodeMirror .cm-blggaq-h { color: #ff8ab8; }
-.CodeMirror .cm-blggaq-h1 { font-size: 1.5em; }
-.CodeMirror .cm-blggaq-h2 { font-size: 1.3em; }
-.CodeMirror .cm-blggaq-h3 { font-size: 1.15em; }
+.CodeMirror pre.CodeMirror-line.blggaq-hline span { font-weight: 700; color: #d2367a; }
+html.blggaq-dark .CodeMirror pre.CodeMirror-line.blggaq-hline span { color: #ff8ab8; }
+.CodeMirror pre.blggaq-h1 > span { font-size: 1.5em; }
+.CodeMirror pre.blggaq-h2 > span { font-size: 1.3em; }
+.CodeMirror pre.blggaq-h3 > span { font-size: 1.15em; }
 .CodeMirror pre.CodeMirror-line.blggaq-hline { box-shadow: inset 3px 0 0 #d2367a; }
