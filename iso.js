@@ -1,4 +1,4 @@
-const blogOf = () => (location.pathname.match(/^\/blog\/[^/]+\/[^/]+\/(\d+)/) || [])[1] || '';
+const blogOf = () => (location.pathname.match(/^\/blog\/(?:[a-z-]+\/)+(\d+)/) || [])[1] || '';
 
 async function apply() {
     const { dark = true, md = {} } = await browser.storage.local.get(['dark', 'md']);

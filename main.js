@@ -29,6 +29,8 @@
         return m ? (m[2] ?? m[3]) : null;
     }
 
+    const quote = s => s.replace(/"/g, '&quot;');
+
     function unwrapImages(text) {
         return text.replace(/<(div|p)\b[^>]*class\s*=\s*["'][^"']*\bseparator\b[^"']*["'][^>]*>([\s\S]*?)<\/\1>/gi, (all, _t, inner) => {
             const imgs = inner.match(/<img\b[^>]*>/gi) || [];
@@ -41,7 +43,7 @@
             const a = inner.match(/<a\b[^>]*>/i);
             const href = a && attrOf(a[0], 'href');
             const full = href && /^https:\/\/blogger\.googleusercontent\.com\//.test(href) ? href : src;
-            return `<img src="${full}" alt="${alt}">`;
+            return `<img src="${quote(full)}" alt="${quote(alt)}">`;
         });
     }
 

@@ -2,7 +2,7 @@ const q = s => document.querySelector(s);
 
 (async () => {
     const [tab] = await browser.tabs.query({ active: true, currentWindow: true });
-    const blog = ((tab && tab.url || '').match(/^https:\/\/www\.blogger\.com\/blog\/[^/]+\/[^/]+\/(\d+)/) || [])[1] || '';
+    const blog = ((tab && tab.url || '').match(/^https:\/\/www\.blogger\.com\/blog\/(?:[a-z-]+\/)+(\d+)/) || [])[1] || '';
     const { dark = true, md = {} } = await browser.storage.local.get(['dark', 'md']);
     q('.dark').checked = dark;
     q('.dark').addEventListener('change', e => browser.storage.local.set({ dark: e.target.checked }));
