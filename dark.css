@@ -1,5 +1,7 @@
-html.blggaq-dark { filter: invert(1) hue-rotate(180deg); background: #fff; }
-html.blggaq-dark img, html.blggaq-dark video, html.blggaq-dark picture, html.blggaq-dark .CodeMirror { filter: invert(1) hue-rotate(180deg); }
+html.blggaq-invert { filter: invert(1) hue-rotate(180deg); background: #fff; }
+html.blggaq-invert img, html.blggaq-invert video, html.blggaq-invert picture, html.blggaq-invert .CodeMirror { filter: invert(1) hue-rotate(180deg); }
+html.blggaq-dark:not(.blggaq-invert) iframe.editable.blggaq-light { filter: invert(1) hue-rotate(180deg); background: #fff; }
+html.blggaq-dark:not(.blggaq-invert) header form[role="search"] { background: #1b1d22 !important; color: #d6d8de !important; }
 html.blggaq-dark .CodeMirror { background: #1b1d22; color: #d6d8de; }
 html.blggaq-dark .CodeMirror-gutters { background: #1b1d22; border-right-color: #2c2f36; }
 html.blggaq-dark .CodeMirror-linenumber { color: #6b7080; }

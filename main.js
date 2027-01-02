@@ -79,10 +79,16 @@
         h1::before { content: 'H1'; } h2::before { content: 'H2'; } h3::before { content: 'H3'; }
         h4::before { content: 'H4'; } h5::before { content: 'H5'; } h6::before { content: 'H6'; }
         body { padding-left: 32px !important; }
-        html.blggaq-dark img, html.blggaq-dark video { filter: invert(1) hue-rotate(180deg); }`;
+        html.blggaq-invert img, html.blggaq-invert video { filter: invert(1) hue-rotate(180deg); }`;
+
+    function darkText(color) {
+        const [red, green, blue] = (color.match(/[\d.]+/g) || [255, 255, 255]).map(Number);
+        return (red * 299 + green * 587 + blue * 114) / 1000 < 128;
+    }
 
     function frames() {
-        const dark = document.documentElement.classList.contains('blggaq-dark');
+        const root = document.documentElement.classList;
+        const inverted = root.contains('blggaq-invert');
         document.querySelectorAll('iframe.editable').forEach(f => {
             let doc;
             try { doc = f.contentDocument; } catch { return; }
@@ -93,7 +99,9 @@
                 st.textContent = FRAME_CSS;
                 doc.head.append(st);
             }
-            doc.documentElement.classList.toggle('blggaq-dark', dark);
+            const plain = root.contains('blggaq-dark') && !inverted && doc.body && darkText(doc.defaultView.getComputedStyle(doc.body).color);
+            f.classList.toggle('blggaq-light', !!plain);
+            doc.documentElement.classList.toggle('blggaq-invert', inverted || !!plain);
         });
     }
 
