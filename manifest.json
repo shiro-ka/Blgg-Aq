@@ -29,7 +29,7 @@
         "iso.js"
       ],
       "css": [
-        "dark.css"
+        "look.css"
       ],
       "run_at": "document_start"
     },

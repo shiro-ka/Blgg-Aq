@@ -73,22 +73,21 @@
     }
 
     const FRAME_CSS = `
-        h1, h2, h3, h4, h5, h6 { box-shadow: -6px 0 0 #d2367a; position: relative; }
+        h1, h2, h3, h4, h5, h6 { position: relative; }
         h1::before, h2::before, h3::before, h4::before, h5::before, h6::before {
-            position: absolute; right: 100%; margin-right: 10px; font: 700 11px/1.6 monospace; color: #d2367a; }
+            position: absolute; right: 100%; margin-right: 8px; font: 700 11px/1.6 monospace; color: #7a8bb5; }
         h1::before { content: 'H1'; } h2::before { content: 'H2'; } h3::before { content: 'H3'; }
         h4::before { content: 'H4'; } h5::before { content: 'H5'; } h6::before { content: 'H6'; }
         body { padding-left: 32px !important; }
-        html.blggaq-invert img, html.blggaq-invert video { filter: invert(1) hue-rotate(180deg); }`;
+        html.blggaq-look { color-scheme: dark; background: transparent; }
+        html.blggaq-look body {
+            box-sizing: border-box; max-width: 824px; margin: 0 auto !important; padding: 32px 32px 96px !important;
+            background: transparent !important; color: oklch(94% 0.015 270); font-size: 16px; line-height: 1.75; caret-color: oklch(75% 0.111 255); }
+        html.blggaq-look a { color: oklch(78% 0.1 255); }`;
 
-    function darkText(color) {
-        const [red, green, blue] = (color.match(/[\d.]+/g) || [255, 255, 255]).map(Number);
-        return (red * 299 + green * 587 + blue * 114) / 1000 < 128;
-    }
+    const looking = () => document.documentElement.classList.contains('blggaq-look');
 
     function frames() {
-        const root = document.documentElement.classList;
-        const inverted = root.contains('blggaq-invert');
         document.querySelectorAll('iframe.editable').forEach(f => {
             let doc;
             try { doc = f.contentDocument; } catch { return; }
@@ -99,15 +98,71 @@
                 st.textContent = FRAME_CSS;
                 doc.head.append(st);
             }
-            const plain = root.contains('blggaq-dark') && !inverted && doc.body && darkText(doc.defaultView.getComputedStyle(doc.body).color);
-            f.classList.toggle('blggaq-light', !!plain);
-            doc.documentElement.classList.toggle('blggaq-invert', inverted || !!plain);
+            doc.documentElement.classList.toggle('blggaq-look', looking());
         });
+    }
+
+    const TOOLS = '.oqVKcb, .Qy5T6b';
+    const MENUS = '.JPdR6b, .oqVKcb .ncFHed, .Qy5T6b .ncFHed';
+    const MENU_GAP = 8;
+    const MENU_WAIT_MS = 1000;
+    const OPEN_KEYS = new Set(['Enter', ' ', 'ArrowDown', 'ArrowUp']);
+    const lifted = new Set();
+    let liftRun = 0;
+
+    function liftMenus(run, until) {
+        if (run !== liftRun) return;
+        const tools = [...document.querySelectorAll(TOOLS)].find(t => t.offsetHeight);
+        if (!tools || !looking()) return;
+        const top = tools.getBoundingClientRect().top - MENU_GAP;
+        for (const menu of document.querySelectorAll(MENUS)) {
+            const now = menu.getBoundingClientRect();
+            if (!now.height) continue;
+            const moved = parseFloat((menu.style.translate || '0px 0px').split(' ')[1]) || 0;
+            const shift = Math.round(top - (now.bottom - moved));
+            if (shift === moved) continue;
+            menu.style.translate = `0px ${shift}px`;
+            lifted.add(menu);
+        }
+        if (performance.now() < until) requestAnimationFrame(() => liftMenus(run, until));
+    }
+
+    function onPress(e) {
+        if (e.type === 'keydown' && !OPEN_KEYS.has(e.key)) return;
+        const inTools = e.target.closest && e.target.closest(TOOLS);
+        liftRun++;
+        if (!inTools) {
+            if (e.target.closest && e.target.closest('.JPdR6b')) return;
+            for (const menu of lifted) menu.style.translate = '';
+            lifted.clear();
+            return;
+        }
+        liftMenus(liftRun, performance.now() + MENU_WAIT_MS);
+    }
+
+    document.addEventListener('mousedown', onPress, true);
+    document.addEventListener('keydown', onPress, true);
+
+    let looked = null;
+
+    function refreshEditors() {
+        if (looked === looking()) return;
+        looked = looking();
+        document.querySelectorAll('.CodeMirror').forEach(n => n.CodeMirror && n.CodeMirror.refresh());
+    }
+
+    function titleHint() {
+        const title = document.querySelector('.LYkI7 input[aria-label]');
+        if (!title) return;
+        const text = looking() ? title.getAttribute('aria-label') : '';
+        if (title.placeholder !== text) title.placeholder = text;
     }
 
     function scan() {
         document.querySelectorAll('.CodeMirror').forEach(n => n.CodeMirror && hook(n.CodeMirror));
         frames();
+        refreshEditors();
+        titleHint();
     }
 
     new MutationObserver(scan).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });

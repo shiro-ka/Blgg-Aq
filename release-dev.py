@@ -12,7 +12,7 @@ TAG = 'dev'
 ADDON_ID = 'blggaq@cafe49'
 ROOT = os.path.dirname(os.path.abspath(__file__))
 API = 'https://api.github.com/repos/' + REPO
-FILES = ['manifest.json', 'dark.css', 'iso.js', 'main.js', 'popup.css', 'popup.html', 'popup.js']
+FILES = ['manifest.json', 'look.css', 'iso.js', 'main.js', 'popup.css', 'popup.html', 'popup.js']
 DOWNLOAD = 'https://github.com/' + REPO + '/releases/download/' + TAG + '/'
 
 
